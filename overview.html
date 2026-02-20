@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flier Planner – Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:system-ui;
+}
+
+body{
+  background: 
+    linear-gradient(rgba(75, 122, 113, 0.05), rgba(2, 60, 60, 0.05)),
+    url("https://i.imgur.com/kQ47Axc.png");
+
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+
+  color:#fff;
+  padding:20px;     /* ✅ only this keep */
+}
+
+
+
+/* ===== NEON GLASS ROUNDED BUTTONS ===== */
+
+button{
+  position:relative;
+  padding:10px 10px;   /* size same */
+  background:rgba(255,255,255,0.05);
+  color:#00ffff;
+  border:1px solid rgba(0,255,255,0.6);
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  overflow:hidden;
+  transition:all .3s ease;
+  letter-spacing:.5px;
+  gap:50px;
+
+  border-radius:12px;   /* 🔥 rounded edges */
+}
+
+/* Soft Neon Glow Background */
+button::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:12px;   /* same round */
+  background:linear-gradient(135deg,#00ffff,#ff00ff,#00ffff);
+  opacity:0;
+  filter:blur(12px);
+  transition:.4s;
+  z-index:-1;
+}
+
+/* Hover Glow */
+button:hover{
+  color:#fff;
+  box-shadow:
+    0 0 12px #00ffff,
+    0 0 25px rgba(0,255,255,0.6),
+    inset 0 0 10px rgba(0,255,255,0.4);
+}
+
+button:hover::before{
+  opacity:0.5;
+}
+
+/* Click Press Effect */
+button:active{
+  transform:scale(0.95);
+  box-shadow:
+  
+    0 0 6px #00ffff,
+    inset 0 0 12px #00ffff;
+}
+
+
+
+
+/* DASHBOARD */
+
+
+.row{
+  display:flex;
+  gap:20px;
+}
+
+/* GLASS BOX STYLE */
+.glass-box{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(0,255,255,0.3);
+  backdrop-filter:blur(15px);
+  box-shadow:
+    inset 0 0 10px rgba(0,255,255,0.1),
+    0 0 15px rgba(0,255,255,0.15);
+    gap:20px;
+}
+
+/* LEFT PANEL */
+.left-panel{
+  width:250px;
+  padding:20px;
+}
+
+.left-panel p{
+  margin-bottom:10px;
+  color:#8ff;
+}
+
+/* CENTER TOP */
+.center-top{
+  flex:1;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+}
+
+
+.time-filters{
+  display:flex;
+  gap:15px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+  z-index:5;
+}
+
+
+
+.time-filters button{
+  background:rgba(120, 242, 238, 0.05);
+  border:1px solid rgba(9, 238, 203, 0.4);
+  color:rgb(11, 239, 212);
+  padding:5px 20px;
+  cursor:pointer;
+  backdrop-filter:blur(10px);
+  transition:.3s;
+}
+
+.time-filters button:hover{
+  box-shadow:0 0 12px #05d7e2;
+  background:rgba(34, 255, 0, 0.1);
+}
+
+/* RIGHT PANEL */
+.right-panel{
+  width:250px;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.running-box{
+  height:350px;
+  margin-top:10px;
+  padding:10px;
+}
+
+.bottom-right{
+  padding:10px;
+  margin-top:20px;
+  height:250px;
+}
+
+/* BOTTOM SECTION */
+.bottom-section{
+  display:flex;
+  gap:20px;
+  margin-top:20px;
+}
+
+.bottom-left{
+  width:250px;
+  padding:20px;
+}
+
+.bottom-center{
+  flex:1;
+  padding:20px;
+  text-align:center;
+}
+
+/* CHART PLACEHOLDER */
+.chart-box{
+  height:200px;
+  border:1px dashed rgba(0,255,255,0.3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#0ff;
+  text-shadow:0 0 8px #00ffff;
+  margin-top:20px;
+}
+
+/* Apply glass style */
+.left-panel,
+.center-top,
+.right-panel,
+.running-box,
+.bottom-right,
+.bottom-left,
+.bottom-center{
+  border-radius:12px;
+}
+
+.left-panel,
+.center-top,
+.right-panel,
+.bottom-left,
+.bottom-center{
+  border:1px solid rgba(0,255,255,0.3);
+}
+
+.running-box,
+.bottom-right{
+  border:1px solid rgba(255,0,255,0.3);
+}
+
+/* Glow Titles */
+h3{
+  color:rgb(186, 245, 245);
+  text-shadow:0 0 10px #00ffff;
+}
+
+
+
+
+
+
+
+/* ===== PRO COLLAPSIBLE SIDEBAR ===== */
+
+.sidebar{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+}
+
+
+
+
+/* Menu Icon */
+.menu-icon{
+  font-size:22px;
+  margin-bottom:30px;
+  cursor:pointer;
+  color:#0ff;
+  text-shadow:0 0 10px #00ffff;
+}
+
+/* Sidebar Title */
+.sidebar h2{
+  font-size:16px;
+  margin-bottom:20px;
+  color:#0ff;
+  white-space:nowrap;
+}
+
+/* Chart Links */
+.chart-btn{
+  display:block;
+  padding:10px;
+  margin-bottom:10px;
+  text-decoration:none;
+  color:#0ef0b3;
+  font-size:14px;
+  border-radius:8px;
+  transition:.3s;
+  white-space:nowrap;
+}
+
+/* Hover Effect */
+.chart-btn:hover{
+  background:rgba(0,255,255,0.1);
+  color:#0ff;
+  box-shadow:0 0 10px rgba(0,255,255,0.3);
+}
+
+.top-buttons{
+  margin-left:0;
+  margin-bottom:10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+
+.section{
+  margin-top:30px;
+}
+
+.section h1{
+  font-size:20px;
+  margin-bottom:15px;
+}
+
+.section-cards{
+  display:flex;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.mini-card{
+  flex:1;
+  background:rgba(0,255,255,0.05);
+  padding:12px;
+  border-radius:10px;
+  border:1px solid rgba(0,255,255,0.2);
+}
+
+.mini-card h4{
+  font-size:12px;
+  opacity:.7;
+}
+
+.mini-card p{
+  font-size:16px;
+  font-weight:bold;
+}
+
+.green{color:#22c55e;}
+.red{color:#ef4444;}
+
+.chart-box{
+  display:flex;
+  flex-direction:column;   /* <-- meka important */
+  gap:20px;
+  margin-top:20px;
+}
+
+.chart-left{
+  width:100%;
+}
+
+.chart-right{
+  width:100%;
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.mini-card{
+  flex:1;
+  min-width:200px;
+  background:rgba(0,255,255,0.05);
+  padding:12px;
+  border-radius:10px;
+  border:1px solid rgba(0,255,255,0.2);
+}
+
+
+.summary-item h4{
+  font-size:12px;
+  opacity:.6;
+}
+
+.summary-item p{
+  font-size:16px;
+  font-weight:600;
+}
+
+.section{
+  display:none;
+  margin-top:30px;
+  flex:1;
+}
+
+.section.active{
+  display:flex;
+  flex-direction:column;
+}
+
+
+.section canvas{
+  height:350px !important;
+  max-height:350px;
+  margin-top:30px;
+}
+
+
+.section h1{
+  margin-bottom:30px;
+  position:relative;
+  z-index:5;
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+
+@media (max-width: 900px){
+
+  body{
+    padding:10px;
+    padding-left:10px;
+  }
+
+  .row{
+    flex-direction:column;
+  }
+
+  .left-panel,
+  .right-panel,
+  .center-top{
+    width:100%;
+  }
+
+  .chart-right{
+    flex-direction:column;
+  }
+
+  .mini-card{
+    min-width:unset;
+    width:100%;
+  }
+
+  .time-filters{
+    justify-content:center;
+  }
+
+  .time-filters button{
+    flex:1;
+    min-width:120px;
+  }
+
+  .section canvas{
+    height:260px !important;
+  }
+
+}
+@media (max-width:900px){
+  .sidebar{
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .chart-btn{
+    flex:1 1 45%;
+    text-align:center;
+  }
+}
+
+
+
+
+
+</style>
+</head>
+<body>
+
+<div class="top-buttons">
+  <button id="journalBtn">trading journal</button>
+  <button>account overview</button>
+</div>
+
+
+<div class="dashboard" id="overviewSection">
+
+  <div class="row">
+
+    <div class="left-panel glass-box">
+    <div class="sidebar">
+  
+
+  <h2>📊 Overview Charts</h2>
+
+<a href="#" class="chart-btn" data-section="equity">1️⃣ Equity Curve</a>
+<a href="#" class="chart-btn" data-section="drawdown">2️⃣ Drawdown</a>
+<a href="#" class="chart-btn" data-section="winloss">3️⃣ Win vs Loss</a>
+<a href="#" class="chart-btn" data-section="rr">4️⃣ R:R Distribution</a>
+<a href="#" class="chart-btn" data-section="pair">5️⃣ Profit by Pair</a>
+<a href="#" class="chart-btn" data-section="day">6️⃣ Performance by Day</a>
+<a href="#" class="chart-btn" data-section="avg">7️⃣ Avg Win vs Loss</a>
+<a href="#" class="chart-btn" data-section="duration">8️⃣ Trade Duration</a>
+<a href="#" class="chart-btn" data-section="expectancy">9️⃣ Expectancy</a>
+<a href="#" class="chart-btn" data-section="leverage">🔟 Leverage Usage</a>
+
+</div>
+    </div>
+
+
+   <div class="center-top glass-box">
+
+  <div class="time-filters">
+    <button>1 week</button>
+    <button>1 month</button>
+    <button>3 month</button>
+    <button>1 year</button>
+    <button>all time</button>
+  </div>
+
+  <!-- 1 EQUITY -->
+  <div id="equity" class="section active">
+  <h1>Equity Curve</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="equityChart"></canvas>
+    
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Net Growth</h4>
+        <p class="green">+$3,420</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>ROI</h4>
+        <p class="green">+34%</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Peak Balance</h4>
+        <p>$13,850</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 2 DRAWDOWN -->
+  <div id="drawdown" class="section">
+  <h1>Drawdown</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="drawdownChart"></canvas>
+  
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Max DD</h4>
+        <p class="red">-8.3%</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Average DD</h4>
+        <p>-3.1%</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Recovery</h4>
+        <p>12 days</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 3 WIN LOSS -->
+  <div id="winloss" class="section">
+  <h1>Win vs Loss</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="winlossChart"></canvas>
+    
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Total Wins</h4>
+        <p class="green">77</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Total Losses</h4>
+        <p class="red">47</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Win Rate</h4>
+        <p>62%</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 4 RR -->
+ <div id="rr" class="section">
+  <h1>R:R Distribution</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="rrChart"></canvas>
+   
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Average R:R</h4>
+        <p>1 : 2.1</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Best R:R</h4>
+        <p class="green">1 : 4.8</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Worst R:R</h4>
+        <p class="red">1 : 0.7</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 5 PAIR -->
+ <div id="pair" class="section">
+  <h1>Profit by Pair</h1>
+
+ 
+    <div class="chart-left">
+      <canvas id="pairChart"></canvas>
+   
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Best Pair</h4>
+        <p class="green">BTCUSDT</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Worst Pair</h4>
+        <p class="red">SOLUSDT</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Total PnL</h4>
+        <p class="green">+$1,820</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 6 DAY -->
+  <div id="day" class="section">
+  <h1>Performance by Day</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="dayChart"></canvas>
+  
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Best Day</h4>
+        <p class="green">Tuesday</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Worst Day</h4>
+        <p class="red">Friday</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Avg Daily</h4>
+        <p>+$96</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 7 AVG -->
+  <div id="avg" class="section">
+  <h1>Average Win vs Loss</h1>
+
+ 
+    <div class="chart-left">
+      <canvas id="avgChart"></canvas>
+   
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Average Win</h4>
+        <p class="green">+$120</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Average Loss</h4>
+        <p class="red">-$75</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>W/L Ratio</h4>
+        <p>1.6</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 8 DURATION -->
+  <div id="duration" class="section">
+  <h1>Trade Duration</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="durationChart"></canvas>
+    
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Avg Duration</h4>
+        <p>2h 35m</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Longest</h4>
+        <p>1d 4h</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Shortest</h4>
+        <p>12m</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 9 EXPECTANCY -->
+  <div id="expectancy" class="section">
+  <h1>Expectancy</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="expectancyChart"></canvas>
+   
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Expectancy</h4>
+        <p class="green">+$27</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>System Type</h4>
+        <p>Trend Following</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Stability</h4>
+        <p>Stable</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- 10 LEVERAGE -->
+ <div id="leverage" class="section">
+  <h1>Leverage Usage</h1>
+
+  
+    <div class="chart-left">
+      <canvas id="leverageChart"></canvas>
+  
+
+    <div class="chart-right">
+      <div class="mini-card">
+        <h4>Avg Leverage</h4>
+        <p>5x</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Max Leverage</h4>
+        <p class="red">15x</p>
+      </div>
+
+      <div class="mini-card">
+        <h4>Risk Exposure</h4>
+        <p>Moderate</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+
+
+    <div class="right-panel glass-box">
+      <div>
+        <h3>running trades</h3>
+        <div class="running-box glass-box">
+          running trades list
+        </div>
+      </div>
+
+      <div class="bottom-right glass-box">
+        <p>total trades</p>
+        <p>unrealysed pnl</p>
+        <p>capital explorer</p>
+      </div>
+    </div>
+
+  </div>
+
+ 
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+// SIDEBAR CLICK LOGIC
+const buttons = document.querySelectorAll(".chart-btn");
+const sections = document.querySelectorAll(".section");
+
+buttons.forEach(btn=>{
+  btn.addEventListener("click",(e)=>{
+    e.preventDefault();
+
+    const target = btn.getAttribute("data-section");
+
+    sections.forEach(sec=>{
+      sec.classList.remove("active");
+    });
+
+    document.getElementById(target).classList.add("active");
+  });
+});
+
+
+// ===== CHARTS =====
+
+// 1 Equity
+new Chart(document.getElementById('equityChart'), {
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{
+      data:[1000,1200,1100,1500,1700,2000],
+      borderColor:'#b9e3e3',
+      backgroundColor:'rgba(0,255,255,0.2)',
+      fill:true,
+      tension:.3
+    }]
+  },
+ options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+  scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },
+      grid:{ color:'rgba(0,255,255,0.12)' }
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },
+      grid:{ color:'rgba(255,255,255,0.10)' }
+    }
+  }
+}
+
+
+});
+
+
+// 2 Drawdown
+new Chart(document.getElementById('drawdownChart'), {
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{
+      data:[0,-5,-3,-8,-4,-2],
+      borderColor:'#ff4d4d',
+      backgroundColor:'rgba(255,0,0,0.2)',
+      fill:true
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+    scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 3 WinLoss
+new Chart(document.getElementById('winlossChart'), {
+  type:'pie',
+  data:{
+    labels:['Wins','Losses'],
+    datasets:[{
+      data:[77,47],
+      backgroundColor:['#22c55e','#ef4444']
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+   scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 4 RR
+new Chart(document.getElementById('rrChart'), {
+  type:'bar',
+  data:{
+    labels:['1:1','1:2','1:3','1:4'],
+    datasets:[{
+      data:[10,25,18,6],
+      backgroundColor:'#3b82f6'
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+ scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 5 Pair
+new Chart(document.getElementById('pairChart'), {
+  type:'bar',
+  data:{
+    labels:['BTC','ETH','SOL','BNB'],
+    datasets:[{
+      data:[1200,800,-300,450],
+      backgroundColor:'#22c55e'
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+   scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 6 Day
+new Chart(document.getElementById('dayChart'), {
+  type:'bar',
+  data:{
+    labels:['Mon','Tue','Wed','Thu','Fri'],
+    datasets:[{
+      data:[200,450,-150,300,-100],
+      backgroundColor:'#00ffff'
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+  scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+});
+
+// 7 Avg
+new Chart(document.getElementById('avgChart'), {
+  type:'bar',
+  data:{
+    labels:['Avg Win','Avg Loss'],
+    datasets:[{
+      data:[120,-75],
+      backgroundColor:['#22c55e','#ef4444']
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+   scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 8 Duration
+new Chart(document.getElementById('durationChart'), {
+  type:'bar',
+  data:{
+    labels:['Scalp','Intraday','Swing'],
+    datasets:[{
+      data:[40,60,24],
+      backgroundColor:'#6366f1'
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+  scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 9 Expectancy
+new Chart(document.getElementById('expectancyChart'), {
+  type:'line',
+  data:{
+    labels:['W1','W2','W3','W4'],
+    datasets:[{
+      data:[15,22,18,27],
+      borderColor:'#22c55e'
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+ scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// 10 Leverage
+new Chart(document.getElementById('leverageChart'), {
+  type:'bar',
+  data:{
+    labels:['1x','3x','5x','10x','15x'],
+    datasets:[{
+      data:[10,35,40,20,5],
+      backgroundColor:'#f59e0b'
+    }]
+  },
+  options:{
+  responsive:true,
+  maintainAspectRatio:false,
+
+  plugins:{
+    legend:{ display:false }
+  },
+
+ scales:{
+    x:{
+      ticks:{ color:'#b9e3e3' },            // 🔥 bottom month text color
+      grid:{ color:'rgba(0,255,255,0.12)' }// 🔥 vertical grid lines
+    },
+    y:{
+      ticks:{ color:'#b9e3e3' },             //🔥 left side numbers color
+      grid:{ color:'rgba(255,255,255,0.10)' }// 🔥 horizontal grid lines
+    }
+  }
+}
+
+});
+
+// TRADING JOURNAL PAGE OPEN
+document.getElementById("journalBtn").addEventListener("click", ()=>{
+  window.location.href = "journal.html";
+});
+
+
+
+</script>
+
+
+
+</body>
+</html>

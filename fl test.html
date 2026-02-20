@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Pro UI</title>
+
+<!-- 🎨 CSS link karanawa -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 🔥 FLOATING NAVIGATION -->
+<div class="floating-nav">
+
+    <a href="#" data-page="home">
+        <span class="icon">🏠</span>
+        <span class="text">home</span>
+    </a>
+
+    <a href="#" data-page="Journal">
+        <span class="icon">📓</span>
+        <span class="text">Journal</span>
+    </a>
+
+    <a href="#" data-page="Portfolio">
+        <span class="icon">💼</span>
+        <span class="text">Portfolio</span>
+    </a>
+
+    <a href="#" data-page="tools">
+        <span class="icon">🛠</span>
+        <span class="text">tools</span>
+    </a>
+
+    <a href="#" data-page="news">
+        <span class="icon">📰</span>
+        <span class="text">news</span>
+    </a>
+
+    <a href="#" data-page="calander">
+        <span class="icon">📅</span>
+        <span class="text">calander</span>
+    </a>
+
+    <a href="#" data-page="community">
+        <span class="icon">👥</span>
+        <span class="text">community</span>
+    </a>
+
+    <a href="#" data-page="important things">
+        <span class="icon">⭐</span>
+        <span class="text">important things</span>
+    </a>
+
+</div>
+
+<!-- 🟢 MAIN AREA -->
+<div class="main">
+
+    <div class="header">
+        <h1 id="pageTitle">Dashboard Overview</h1>
+
+        <div class="buttons">
+            <button class="login">Logout</button>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- ⚙ JS link karanawa -->
+<script src="script.js"></script>
+
+</body>
+</html>
+
+
+/* 🌍 GLOBAL SETTINGS */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#020617);
+    color:white;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* 🔥 FLOATING NAVIGATION */
+.floating-nav{
+    position:fixed;
+    left:20px;
+    top:50%;
+    transform:translateY(-50%);
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+/* 🔘 NAV BUTTON */
+.floating-nav a{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:12px 16px;
+    border-radius:50px;
+    text-decoration:none;
+    color:#94a3b8;
+    transition:0.3s;
+}
+
+.floating-nav a:hover{
+    background:rgba(59,130,246,0.25);
+    color:white;
+    transform:translateX(5px);
+}
+
+.icon{
+    font-size:20px;
+    width:25px;
+    text-align:center;
+}
+
+/* Text eka hide */
+.text{
+    opacity:0;
+    white-space:nowrap;
+    transition:0.3s;
+}
+
+/* Hover unama text penenawa */
+.floating-nav a:hover .text{
+    opacity:1;
+}
+
+/* 🟢 MAIN AREA */
+.main{
+    padding:60px 80px;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:40px;
+}
+
+.header h1{
+    font-size:24px;
+}
+
+.buttons button{
+    padding:8px 16px;
+    border:none;
+    border-radius:8px;
+    margin-left:10px;
+    cursor:pointer;
+}
+
+.login{
+    background:#334155;
+    color:white;
+}
+
+.signup{
+    background:#3b82f6;
+    color:white;
+}
+
+
+
+
+// 🚀 Navigation Click Event
+const navLinks = document.querySelectorAll(".floating-nav a");
+const pageTitle = document.getElementById("pageTitle");
+
+navLinks.forEach(link => {
+    link.addEventListener("click", function(e){
+        e.preventDefault();
+
+        const pageName = this.getAttribute("data-page");
+
+        // 📝 Page title update
+        pageTitle.innerText = pageName + " Page";
+
+        // 🔵 Active color reset
+        navLinks.forEach(l => l.style.color = "#94a3b8");
+
+        // 🔥 Click karapu eka white karanawa
+        this.style.color = "white";
+    });
+});

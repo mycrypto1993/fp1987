@@ -1,0 +1,1982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flier Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+}
+
+body{
+  background:#020617;
+}
+
+
+
+
+
+
+
+/* ===== Sidebar ===== */
+.sidebar{
+  width:64px;
+  background:linear-gradient(180deg,#020617,#020617,#0b122a);
+  border-right:1px solid rgba(255,255,255,.08);
+  padding:18px 10px;
+  transition:width .3s ease;
+  overflow:hidden;
+}
+
+.sidebar:hover{ width:220px; }
+
+.menu{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.menu .item{
+  height:42px;
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 12px;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.menu .item:hover{
+  background:rgba(56,189,248,.16);
+  box-shadow:0 0 0 1px rgba(56,189,248,.35),
+             inset 0 0 18px rgba(56,189,248,.18);
+}
+
+.menu .icon{
+  font-size:18px;
+  min-width:24px;
+  text-align:center;
+}
+
+.menu .text{
+  opacity:0;
+  white-space:nowrap;
+  transition:.2s;
+}
+
+.sidebar:hover .text{ opacity:1; }
+
+/* ===== Hover box ===== */
+.hover-box{
+  transition:.25s;
+}
+
+.hover-box:hover{
+  background:rgba(56,189,248,.08);
+  box-shadow:
+    0 0 0 1px rgba(56,189,248,.4),
+    0 18px 40px rgba(0,0,0,.45),
+    inset 0 0 22px rgba(56,189,248,.12);
+  transform:translateY(-2px);
+}
+
+/* ===== Main ===== */
+
+.main{
+  flex:1;
+  height:100vh;
+  overflow-y:auto;
+  padding:20px;
+
+  background:
+    linear-gradient(rgba(2,6,23,.6),rgba(2,6,23,.6)),
+    url("https://plus.unsplash.com/premium_photo-1733259750830-4cc0bd8d3979?q=80&w=1336&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")
+    center / cover no-repeat fixed;
+}
+
+
+
+/* ===== Header ===== */
+.header{
+  height:56px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#020617,#0b122a);
+  border:1px solid rgba(255,255,255,.1);
+  display:flex;
+  align-items:center;
+  padding:0 22px;
+  margin-bottom:60px;
+}
+
+.header-title{
+  font-size:22px;
+  font-weight:800;
+  font-style:italic;
+  background:linear-gradient(90deg,#e409ec,#16a34a);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+/* ===== TOP GRID ===== */
+
+/* ===== TOP GRID (CENTER BOTH CALCULATORS) ===== */
+.top-grid{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  gap:40px;
+  margin:40px auto 60px;
+  max-width:1400px;
+  padding:0 20px;
+}
+
+/* Calculator cards */
+#leftCalc,
+#rightCalc{
+  width:640px;   /* 520px → 640px */
+  min-height:540px;
+  display:flex;
+  flex-direction:column;
+}
+
+
+
+
+/* positioning */
+.top-grid .news{ grid-row:1 / span 3; }
+.top-grid .photo{ grid-row:1 / span 3; }
+
+/* ===== Boxes ===== */
+.empty-box{
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),
+    linear-gradient(145deg,#020617,#0b122a);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;
+  box-shadow:
+    inset 0 0 24px rgba(255,255,255,.04),
+    0 30px 70px rgba(0,0,0,.6);
+}
+
+
+/* sections height */
+.news{ height:100%; }
+.photo{
+  height:100%;
+  background:
+    radial-gradient(circle at center,rgba(255,255,255,.06),transparent 60%),
+    linear-gradient(145deg,#020617,#0b122a);
+}
+.calculator-box{
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.calc-title{
+  color:#38bdf8;
+  margin-bottom:6px;
+}
+
+.calculator-box label{
+  font-size:13px;
+  opacity:.85;
+}
+
+.calculator-box input{
+  background:#020617;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;
+  padding:10px;
+  color:#fff;
+}
+
+.trade-type{
+  display:flex;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.trade-type button,
+.inline-buttons button{
+  flex:1;
+  padding:8px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.15);
+  background:#020617;
+  color:#aaa;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.trade-type button.active{
+  background:linear-gradient(90deg,#22c55e,#16a34a);
+  color:#020617;
+}
+.trade-type button.short-active{
+  background:linear-gradient(90deg,#f90202,#ff0000);
+  color:#020617;
+}
+
+
+.inline-buttons{
+  display:flex;
+  gap:8px;
+}
+
+.results{
+  margin-top:6px;
+  font-size:15px;        /* ⭐ text bigger */
+  font-weight:600;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.results b{
+  font-size:16px;        /* ⭐ values bigger */
+  font-weight:800;
+}
+
+
+.green{color:#0bf05f}
+.red{color:#ef0a0a}
+.calc-btn{
+  margin-top:14px;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  font-weight:700;
+  cursor:pointer;
+  background:linear-gradient(90deg,#e409ec,#16a34a);
+  color:#020617;
+  transition:.25s;
+}
+
+.calc-btn:hover{
+  opacity:.9;
+  transform:translateY(-1px);
+}
+
+.summary-box{
+ 
+  margin-top:20px;
+  padding:20px;
+  border-radius:18px;
+
+
+  border-radius:14px;
+  background:
+    linear-gradient(145deg,rgba(56,189,248,.12),rgba(99,102,241,.08)),
+    linear-gradient(145deg,#020617,#0b122a);
+  border:1px solid rgba(56,189,248,.35);
+  box-shadow:
+    inset 0 0 22px rgba(56,189,248,.12),
+    0 18px 40px rgba(0,0,0,.45);
+    }
+
+
+.summary-title{
+  font-size:14px;
+  font-weight:700;
+  color:#38bdf8;
+  margin-bottom:8px;
+}
+.margin{
+  color:#a78bfa;
+  font-weight:800;
+  font-size:16px;
+}
+.price-row{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+
+.price-row input{
+  padding:8px;
+  font-size:13px;
+  text-align:left;
+}
+
+
+.margin-box{
+  margin-top:14px;
+  padding:14px;
+  border-radius:14px;
+  text-align:center;
+  background:rgba(3, 237, 245, 0.05);
+  border:1px dashed rgba(167,139,250,.6);
+  font-size:13px;
+  opacity:.9;
+}
+
+.margin-value{
+  margin-top:6px;
+  font-size:28px;   /* ⭐ BIG */
+  font-weight:900;
+  color:#f0fc09;
+}
+/* ===== RESULT BOXES ===== */
+.result-grid{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:14px;
+  margin-top:14px;
+}
+
+.result-box{
+  color:#ffffff;
+  padding:14px;
+  border-radius:14px;
+  text-align:center;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),
+    linear-gradient(145deg,#020617,#0b122a);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:
+    inset 0 0 18px rgba(255,255,255,.05),
+    0 14px 30px rgba(0,0,0,.45);
+}
+
+.result-title{
+  font-size:20px;     /* title size */
+  font-weight:600;
+}
+
+.result-value{
+  font-size:22px;
+  font-weight:900;
+}
+
+.result-profit{
+  color:#22c55e;
+  text-shadow:0 0 8px rgba(34,197,94,.6);
+}
+
+.result-loss{
+  color:#ef4444;
+  text-shadow:0 0 8px rgba(239,68,68,.6);
+}
+
+.result-rr{
+  color:#60a5fa;
+  text-shadow:0 0 8px rgba(96,165,250,.6);
+}
+
+.result-required-margin{
+  color:#60a5fa;
+  text-shadow:0 0 8px rgba(96,165,250,.6);
+}
+
+/* Profit title color */
+#profit-box .result-title{
+  color:#60a5fa;
+}
+
+/* Loss title color */
+#loss-box .result-title{
+  color:#60a5fa;
+}
+
+/* RR title color */
+#rr-box .result-title{
+  color:#60a5fa;
+}
+
+/* required margin title color */
+#required-margin-box .result-title{
+  color:#ffffff;
+  
+}
+
+/* ===== TRADE COPY DESIGN ===== */
+
+.trade-copy-box{
+  color:#ffffff;
+  margin-top:14px;
+  padding:14px;
+  border-radius:16px;
+  background:
+    linear-gradient(145deg,rgba(66, 215, 84, 0.102),rgba(99,102,241,.06)),a
+    linear-gradient(145deg,#020617,#0b122a);
+  border:1px solid rgba(56,189,248,.35);
+}
+
+.trade-row{
+  display:flex;
+  gap:10px;
+  margin-bottom:4px;
+}
+
+.trade-row input{
+  flex:1;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:10px;
+  padding:10px;
+  color:#fff;
+  font-weight:700;
+  letter-spacing:.5px;
+}
+
+.copy-btn{
+  padding:10px 16px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-weight:800;
+  background:linear-gradient(90deg,#e409ec,#16a34a);
+  color:#020617;
+  transition:.25s;
+}
+
+.copy-btn:hover{
+  transform:translateY(-1px);
+  opacity:.9;
+}
+
+.copy-preview{
+  font-size:13px;
+  line-height:1.5;
+  white-space:pre-line;
+  opacity:.9;
+}
+/* ===== COIN PAIR DROPDOWN BEAUTY ===== */
+select{
+  background:#020617;
+  border:1px solid rgba(56,189,248,.35);
+  border-radius:12px;
+  padding:10px;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
+
+select option{
+  background:#020617;
+  color:#fff;
+}
+
+/* ===== LIVE PRICE BADGE ===== */
+.live-price{
+  margin-top:6px;
+  font-size:13px;
+  padding:6px 10px;
+  border-radius:10px;
+  background:rgba(34,197,94,.12);
+  border:1px solid rgba(34,197,94,.4);
+  color:#22c55e;
+  font-weight:800;
+  width:fit-content;
+}
+
+/* ===== TRADE COPY ROW FIX ===== */
+.trade-row{
+  flex-direction:column;
+  gap:8px;
+}
+
+/* ===== COPY BUTTON BEAUTY ===== */
+.copy-btn{
+  align-self:flex-end;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+
+/* ===== TRADE COPY PREVIEW ===== */
+.copy-preview{
+  margin-top:8px;
+  padding:10px;
+  border-radius:12px;
+  background:rgba(255,255,255,.05);
+  border:1px dashed rgba(56,189,248,.4);
+}
+
+/* ===== SECTION TITLE LINE ===== */
+.calc-title{
+  position:relative;
+}
+
+.calc-title::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-6px;
+  width:60px;
+  height:3px;
+  border-radius:6px;
+  background:linear-gradient(90deg,#38bdf8,#a78bfa);
+}
+/* ===== SUB TABS ===== */
+.sub-tabs{
+  display:flex;
+  gap:14px;
+  margin:-40px 0 40px;
+  justify-content:center;
+}
+
+.tab-btn{
+  padding:10px 24px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.15);
+  background:#020617;
+  color:#aaa;
+  font-weight:800;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.tab-btn:hover{
+  background:rgba(56,189,248,.15);
+  color:#38bdf8;
+}
+
+.tab-btn.active{
+  background:linear-gradient(90deg,#38bdf8,#6366f1);
+  color:#020617;
+}
+/* ===== CALCULATOR SPLIT (RIGHT SUMMARY) ===== */
+.calc-wrap{
+  display:grid;
+  grid-template-columns: 1fr 220px;
+  gap:14px;
+}
+
+/* ===== RIGHT SIDE TRADE SUMMARY ===== */
+.trade-summary{
+  color:#ffffff;
+  background:
+    linear-gradient(145deg,rgba(56,189,248,.10),rgba(99,102,241,.06)),
+    linear-gradient(145deg,#020617,#0b122a);
+  border:1px solid rgba(56,189,248,.35);
+  border-radius:16px;
+  padding:14px;
+  font-size:13px;
+}
+
+.trade-summary h4{
+  font-size:14px;
+  color:#38bdf8;
+  margin-bottom:10px;
+  text-align:center;
+}
+
+.summary-row{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:6px;
+  font-weight:600;
+}
+
+.summary-row span:last-child{
+  color:#facc15;
+}
+/* ===== CALC SELECT MODAL ===== */
+.calc-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(2,6,23,.75);
+  backdrop-filter: blur(8px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+
+.calc-modal-box{
+  width:720px;
+  max-width:90%;
+  padding:26px;
+  border-radius:20px;
+  background:
+    linear-gradient(145deg,rgba(56,189,248,.12),rgba(99,102,241,.08)),
+    linear-gradient(145deg,#020617,#0b122a);
+  border:1px solid rgba(56,189,248,.35);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+}
+
+.calc-modal-title{
+  font-size:22px;
+  font-weight:900;
+  text-align:center;
+  margin-bottom:18px;
+  background:linear-gradient(90deg,#38bdf8,#a78bfa);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.calc-option-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
+.calc-option{
+  padding:20px;
+  border-radius:16px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.15);
+  transition:.25s;
+}
+
+.calc-option:hover{
+  transform:translateY(-3px);
+  box-shadow:0 18px 40px rgba(0,0,0,.45);
+}
+
+.calc-option h4{
+  color:#38bdf8;
+  margin-bottom:8px;
+}
+
+.calc-option p{
+  font-size:14px;
+  opacity:.85;
+  line-height:1.5;
+}
+
+.calc-open-btn{
+  margin-top:14px;
+  width:100%;
+  padding:12px;
+  border-radius:14px;
+  border:none;
+  font-weight:900;
+  cursor:pointer;
+  background:linear-gradient(90deg,#38bdf8,#6366f1);
+  color:#020617;
+}
+.sub-tabs{
+  display:flex;
+  gap:16px;
+  justify-content:center;
+  margin:10px 0 30px;
+}
+@media (max-width:1100px){
+  .top-grid{
+    flex-direction:column;
+    align-items:center;
+  }
+
+  #leftCalc,
+  #rightCalc{
+    width:100%;
+    max-width:560px;
+  }
+}
+.calc-title{
+  text-align:center;
+  margin-bottom:18px;
+}
+
+.calc-title::after{
+  left:50%;
+  transform:translateX(-50%);
+}
+
+
+
+
+/* ===== LAYOUT FIX ===== */
+.app{
+  display:flex;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ===== SIDEBAR FIXED ===== */
+.sidebar{
+  position:sticky;
+  top:0;
+  height:100vh;
+  flex-shrink:0;
+}
+
+
+/* ===== TRADE STYLE SELECT ===== */
+.trade-style{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin:10px 0 6px;
+}
+
+.trade-style button{
+  padding:10px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.15);
+  background:#020617;
+  color:#aaa;
+  font-weight:800;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.trade-style button:hover{
+  background:rgba(56,189,248,.15);
+  color:#38bdf8;
+}
+
+.trade-style button.active{
+ background:linear-gradient(90deg,#e409ec,#16a34a);
+  color:#020617;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+
+/* ================= FINAL LAYOUT FIX ================= */
+
+.app{
+  display:flex;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* Sidebar never scrolls */
+.sidebar{
+  position:sticky;
+  top:0;
+  height:100vh;
+  flex-shrink:0;
+  overflow:hidden;
+}
+
+/* Only main scrolls */
+.main{
+  flex:1;
+  height:100vh;
+  overflow-y:auto;
+  padding:20px;
+
+  background:
+    linear-gradient(rgba(2,6,23,.6),rgba(2,6,23,.6)),
+    url("https://plus.unsplash.com/premium_photo-1733259750830-4cc0bd8d3979?q=80&w=1336&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")
+    center / cover no-repeat fixed;
+}
+
+
+/* Center calculators + show empty image space */
+.top-grid{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  gap:60px;
+  max-width:1400px;
+  margin:40px auto 0;
+  padding:40px 20px 160px;
+  min-height:calc(100vh - 200px);
+}
+
+
+
+
+/* ================= MOBILE RESPONSIVE ================= *//* ===== MOBILE SIDEBAR TOGGLE ===== */
+.mobile-menu-btn{
+  display:none;
+}
+
+@media (max-width:768px){
+
+  .sidebar{
+    position:fixed;
+    left:-240px;
+    top:0;
+    width:220px;
+    height:100vh;
+    z-index:9999;
+    transition:left .3s ease;
+  }
+
+  .sidebar.open{
+    left:0;
+  }
+
+  /* show only toggle button */
+  .mobile-menu-btn{
+    display:flex;
+    position:fixed;
+    top:14px;
+    left:14px;
+    z-index:10000;
+    background:linear-gradient(90deg,#38bdf8,#6366f1);
+    border:none;
+    border-radius:12px;
+    padding:10px 12px;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+
+  /* give main full width */
+  .main{
+    padding-left:14px;
+  }
+
+}
+
+  .side-dot{
+  font-size:18px;
+  margin:0 6px;
+}
+
+.side-dot.long{
+  color:#22c55e;
+}
+
+.side-dot.short{
+  color:#ef4444;
+}
+
+/* ================= MOBILE PRO FIX ================= */
+
+@media (max-width:768px){
+
+  /* header */
+  .header{
+    height:auto;
+    padding:14px;
+    margin-bottom:24px;
+  }
+
+  .header-title{
+    font-size:18px;
+    text-align:center;
+    width:100%;
+  }
+
+  /* sub tabs */
+  .sub-tabs{
+    flex-direction:column;
+    gap:10px;
+    margin:10px 0 20px;
+  }
+
+  .tab-btn{
+    width:100%;
+  }
+
+  /* top grid stack */
+  .top-grid{
+    flex-direction:column;
+    gap:24px;
+    padding:10px 4px 120px;
+    margin:0;
+    min-height:auto;
+  }
+
+  #leftCalc,
+  #rightCalc{
+    width:100%;
+    max-width:none;
+    min-height:auto;
+  }
+
+  /* calculator padding */
+  .calculator-box{
+    padding:16px;
+  }
+
+  /* trade style buttons */
+  .trade-style{
+    grid-template-columns:1fr;
+  }
+
+  /* trade type long/short */
+  .trade-type{
+    flex-direction:column;
+  }
+
+  /* price row inputs */
+  .price-row{
+    grid-template-columns:1fr;
+  }
+
+  /* leverage / risk inline buttons */
+  .inline-buttons{
+    flex-wrap:wrap;
+  }
+
+  .inline-buttons button{
+    flex:1 1 30%;
+  }
+
+  /* result boxes stack */
+  .result-grid{
+    grid-template-columns:1fr;
+  }
+
+  .result-title{
+    font-size:16px;
+  }
+
+  .result-value{
+    font-size:20px;
+  }
+
+  /* calc split → stack */
+  .calc-wrap{
+    grid-template-columns:1fr;
+  }
+
+  .trade-summary{
+    order:2;
+  }
+
+  /* modal */
+  .calc-option-grid{
+    grid-template-columns:1fr;
+  }
+
+  /* select */
+  select{
+    width:100%;
+  }
+  /* ===== MOBILE FULL WIDTH CALCULATOR ===== */
+
+  .main{
+    padding:0;
+  }
+
+  .top-grid{
+    padding:0 0 120px;
+    gap:16px;
+  }
+
+  #leftCalc,
+  #rightCalc{
+    width:100%;
+    max-width:100%;
+  }
+
+  .empty-box{
+    border-radius:0;
+  }
+
+  .calculator-box{
+    padding:14px;
+  }
+
+
+}
+
+/* ===== CALCULATOR BOX + NEON RUNNING BORDER ===== */
+.calculator-box{
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+
+  border-radius:22px;
+  border:1px solid transparent;
+
+  background:
+    linear-gradient(#020617,#0b122a) padding-box,
+    linear-gradient(
+      90deg,
+      #38bdf8,
+      #a78bfa,
+      #22c55e,
+      #38bdf8
+    ) border-box;
+
+  background-size:100% 100%, 300% 100%;
+  animation:neonBorderRun 5s linear infinite;
+
+  box-shadow:
+    inset 0 0 24px rgba(255,255,255,.04),
+    0 30px 70px rgba(0,0,0,.6);
+}
+
+@keyframes neonBorderRun{
+  from{ background-position:0 0, 0% 50%; }
+  to{   background-position:0 0, 300% 50%; }
+}
+
+/* ===== NEON RUNNING BORDER — TAB CALC BUTTONS ===== */
+.tab-btn{
+  border:1px solid transparent;
+  border-radius:14px;
+
+  background:
+    linear-gradient(#020617,#020617) padding-box,
+    linear-gradient(
+      90deg,
+      #38bdf8,
+      #a78bfa,
+      #22c55e,
+      #38bdf8
+    ) border-box;
+
+  background-size:100% 100%, 300% 100%;
+  animation:tabNeonRun 5s linear infinite;
+}
+
+@keyframes tabNeonRun{
+  from{ background-position:0 0, 0% 50%; }
+  to{   background-position:0 0, 300% 50%; }
+}
+
+.tab-btn.active{
+  border:2px solid transparent;
+}
+
+
+</style>
+</head>
+
+<body>
+  <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="menu">
+    <div class="item"><span class="icon">🏠</span><span class="text">Home</span></div>
+    <div class="item"><span class="icon">📈</span><span class="text">Dashboard</span></div>
+    <div class="item"><span class="icon">📓</span><span class="text">Journal</span></div>
+    <div class="item"><span class="icon">💼</span><span class="text">Spot Portfolio</span></div>
+    <div class="item"><span class="icon">📰</span><span class="text">News</span></div>
+    <div class="item"><span class="icon">📊</span><span class="text">Market</span></div>
+    <div class="item"><span class="icon">🧮</span><span class="text">Risk Calculator</span></div>
+    <div class="item"><span class="icon">📅</span><span class="text">Calendar</span></div>
+    <div class="item"><span class="icon">👥</span><span class="text">Community</span></div>
+    <div class="item"><span class="icon">⚙️</span><span class="text">Settings</span></div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Header -->
+  <div class="header hover-box">
+    <h2 class="header-title">Flier Planner</h2>
+    <h3 class="header-title">  ----                      [.risk Calculator.]</h3>
+  </div>
+  <!-- SUB CATEGORY TABS -->
+<div class="sub-tabs">
+  <button class="tab-btn" onclick="openCalc('left')">⚡ Margin Calculator</button>
+  <button class="tab-btn" onclick="openCalc('right')">⚙️ Leverage Calculator</button>
+</div>
+
+
+  <!-- Top section -->
+<div class="top-grid">
+
+  <!-- LEFT BOX : MARGIN CALCULATOR -->
+  <div class="empty-box news hover-box calculator-box" id="leftCalc">
+    <div class="calc-wrap"></div>
+
+
+    <h3 class="calc-title">⚡ Margin Calculator</h3>
+    <!-- ===== TRADE COPY BOX ===== -->
+<div class="trade-copy-box hover-box">
+
+  <div class="trade-row">
+    <!-- ===== COIN PAIR SELECT (TOP 20 CRYPTO) ===== -->
+<label style="font-weight:700;color:#a5b4fc;">Coin Pair</label>
+<select id="coinPairSelectLeft" onchange="fetchLeftLivePrice()">
+  <option value="">Select Coin Pair</option>
+
+  <!-- TOP CRYPTO -->
+  <option value="BTCUSDT">BTCUSDT — Bitcoin</option>
+  <option value="ETHUSDT">ETHUSDT — Ethereum</option>
+  <option value="BNBUSDT">BNBUSDT — BNB</option>
+  <option value="SOLUSDT">SOLUSDT — Solana</option>
+  <option value="XRPUSDT">XRPUSDT — XRP</option>
+  <option value="ADAUSDT">ADAUSDT — Cardano</option>
+  <option value="DOGEUSDT">DOGEUSDT — Dogecoin</option>
+  <option value="AVAXUSDT">AVAXUSDT — Avalanche</option>
+  <option value="DOTUSDT">DOTUSDT — Polkadot</option>
+  <option value="TRXUSDT">TRXUSDT — TRON</option>
+
+  <option value="LINKUSDT">LINKUSDT — Chainlink</option>
+  <option value="MATICUSDT">MATICUSDT — Polygon</option>
+  <option value="TONUSDT">TONUSDT — Toncoin</option>
+  <option value="ICPUSDT">ICPUSDT — Internet Computer</option>
+  <option value="SHIBUSDT">SHIBUSDT — Shiba Inu</option>
+  <option value="LTCUSDT">LTCUSDT — Litecoin</option>
+  <option value="BCHUSDT">BCHUSDT — Bitcoin Cash</option>
+  <option value="NEARUSDT">NEARUSDT — NEAR</option>
+  <option value="ATOMUSDT">ATOMUSDT — Cosmos</option>
+  <option value="UNIUSDT">UNIUSDT — Uniswap</option>
+
+</select>
+
+<div class="live-price">
+  Live Price: <span id="livePrice">--</span>
+</div>
+
+    <button class="copy-btn" onclick="copyTrade()">📋 COPY</button>
+  </div>
+
+  <div id="copyPreviewLeft" class="copy-preview">
+  Trade preview will appear here
+</div>
+
+
+</div>
+
+
+    <!-- LONG / SHORT -->
+    <div class="trade-type">
+      <button class="active" id="longBtn" onclick="setLeftSide('long')">LONG</button>
+      <button id="shortBtn" onclick="setLeftSide('short')">SHORT</button>
+    </div>
+    <!-- ===== TRADE STYLE ===== -->
+<label style="font-weight:700;color:#a5b4fc;">Trade Type</label>
+
+<div class="trade-style">
+  <button class="active" onclick="setTradeStyle('Swing',this)">Swing</button>
+  <button onclick="setTradeStyle('High Risk Swing',this)">High Risk Swing</button>
+  <button onclick="setTradeStyle('Scalp',this)">Scalp</button>
+  <button onclick="setTradeStyle('High Risk Scalp',this)">High Risk Scalp</button>
+  <button onclick="setTradeStyle('risky',this)">risky</button>
+</div>
+
+
+
+    <label>Total Capital ($)</label>
+    <input type="number" id="capital" placeholder="1000">
+
+    <label>Fixed Leverage</label>
+    <div class="inline-buttons">
+     
+      
+      <button onclick="setLeverage(5)">5x</button>
+      <button onclick="setLeverage(10)">10x</button>
+      <button onclick="setLeverage(15)">15x</button>
+      <button onclick="setLeverage(20)">20x</button>
+      <button onclick="setLeverage(25)">25x</button>
+      <button onclick="setLeverage(30)">30x</button>
+      <button onclick="setLeverage(50)">50x</button>
+      <button onclick="setLeverage(100)">100x</button>
+      <button onclick="setLeverage(200)">200x</button>
+      <button onclick="setLeverage(500)">500x</button>
+    </div>
+    <input type="number" id="leverage" placeholder="Leverage">
+
+    <label>Risk %</label>
+    <div class="inline-buttons">
+      <button onclick="setRisk(1)">1%</button>
+       <button onclick="setRisk(2)">2%</button>
+      <button onclick="setRisk(2.5)">2.5%</button>
+       <button onclick="setRisk(3)">3%</button>
+        <button onclick="setRisk(4)">4%</button>
+      <button onclick="setRisk(5)">5%</button>
+    </div>
+    <input type="number" id="risk" placeholder="Risk %">
+
+    <label>Entry / SL / TP</label>
+  <div class="price-row">
+  <input type="number" id="entry" placeholder="Entry">
+  <input type="number" id="stop" placeholder="Stop Loss">
+  <input type="number" id="target" placeholder="Take Profit">
+  </div>
+  
+
+
+   <button class="calc-btn" onclick="calculate()">CALCULATE</button>
+   <div class="summary-box hover-box">
+ 
+<div class="result-grid">
+
+  <div id="profit-box" class="result-box hover-box">
+    <div class="result-title">Profit</div>
+    <div id="profit" class="result-value result-profit">$0</div>
+  </div>
+
+  <div id="loss-box" class="result-box hover-box">
+    <div class="result-title">Loss</div>
+    <div id="loss" class="result-value result-loss">$0</div>
+  </div>
+
+  <div id="rr-box" class="result-box hover-box">
+    <div class="result-title">R : R</div>
+    <div id="rr" class="result-value result-rr">-</div>
+  </div>
+
+</div>
+
+
+  <div class="margin-box">
+    Required Margin
+     <div id="margin" class="margin-value">$0</div>
+    </div>
+   </div>
+
+
+       </div>
+    
+
+
+ 
+
+
+ <!-- RIGHT BOX : LEVERAGE CALCULATOR -->
+<div class="empty-box photo hover-box calculator-box" id="rightCalc" style="display:none;">
+  
+  
+  <h3 class="calc-title">⚙️ Leverage Calculator</h3>
+<div class="trade-copy-box hover-box">
+  <div class="trade-row">
+    <!-- ===== COIN PAIR SELECT (TOP 20 CRYPTO) ===== -->
+<label style="font-weight:700;color:#a5b4fc;">Coin Pair</label>
+<select id="r_coinPairSelect" onchange="fetchRightLivePrice()">
+
+
+
+  <option value="">Select Coin Pair</option>
+
+  <option value="BTCUSDT">BTCUSDT — Bitcoin</option>
+  <option value="ETHUSDT">ETHUSDT — Ethereum</option>
+  <option value="BNBUSDT">BNBUSDT — BNB</option>
+  <option value="SOLUSDT">SOLUSDT — Solana</option>
+  <option value="XRPUSDT">XRPUSDT — XRP</option>
+  <option value="ADAUSDT">ADAUSDT — Cardano</option>
+  <option value="DOGEUSDT">DOGEUSDT — Dogecoin</option>
+  <option value="AVAXUSDT">AVAXUSDT — Avalanche</option>
+  <option value="DOTUSDT">DOTUSDT — Polkadot</option>
+  <option value="TRXUSDT">TRXUSDT — TRON</option>
+   <option value="LINKUSDT">LINKUSDT — Chainlink</option>
+  <option value="MATICUSDT">MATICUSDT — Polygon</option>
+  <option value="TONUSDT">TONUSDT — Toncoin</option>
+  <option value="ICPUSDT">ICPUSDT — Internet Computer</option>
+  <option value="SHIBUSDT">SHIBUSDT — Shiba Inu</option>
+  <option value="LTCUSDT">LTCUSDT — Litecoin</option>
+  <option value="BCHUSDT">BCHUSDT — Bitcoin Cash</option>
+  <option value="NEARUSDT">NEARUSDT — NEAR</option>
+  <option value="ATOMUSDT">ATOMUSDT — Cosmos</option>
+  <option value="UNIUSDT">UNIUSDT — Uniswap</option>
+
+</select>
+
+
+<div class="live-price">
+  Live Price: <span id="r_livePrice">--</span>
+</div>
+
+  <!-- ===== TRADE COPY BOX ===== -->
+
+
+  <div class="trade-row">
+    
+    <button class="copy-btn" onclick="copyTradeRight()">📋 COPY</button>
+    
+
+  </div>
+<div id="copyPreviewRight" class="copy-preview">
+  Trade preview will appear here
+</div>
+
+  
+
+</div>
+</div>
+
+
+
+
+  <!-- LONG / SHORT -->
+ <div class="trade-type">
+  <button class="active" id="rLongBtn" onclick="setRightSide('long')">LONG</button>
+  <button id="rShortBtn" onclick="setRightSide('short')">SHORT</button>
+</div>
+
+    <!-- ===== TRADE STYLE ===== -->
+<label style="font-weight:700;color:#a5b4fc;">Trade Type</label>
+
+<div class="trade-style">
+  <button class="active" onclick="setTradeStyle('Swing',this)">Swing</button>
+  <button onclick="setTradeStyle('High Risk Swing',this)">High Risk Swing</button>
+  <button onclick="setTradeStyle('Scalp',this)">Scalp</button>
+  <button onclick="setTradeStyle('High Risk Scalp',this)">High Risk Scalp</button>
+  <button onclick="setTradeStyle('risky',this)">risky</button>
+</div>
+
+
+  <label>Total Capital ($)</label>
+ <input type="number" id="r_capital" placeholder="1000">
+
+
+ 
+   <label>margin</label>
+   
+  <div class="price-row">
+    <input type="number" id="r_margin_percent" placeholder="margin %">
+    <input type="number" id="r_margin_dollar" placeholder="margin $">
+    <input type="number" id="r_risk_in_margin" placeholder="risk % (margin)">
+  </div>
+  
+  <label>Risk %</label>
+    <div class="inline-buttons">
+      
+     <button onclick="setRightRisk(1)">1%</button>
+     <button onclick="setRightRisk(2)">2%</button>
+     <button onclick="setRightRisk(2.5)">2.5%</button>
+     <button onclick="setRightRisk(3)">3%</button>
+     <button onclick="setRightRisk(4)">4%</button>
+     <button onclick="setRightRisk(5)">5%</button>
+
+    </div>
+ 
+
+<div class="price-row">
+  <input type="number" id="r_risk_percent" placeholder="Risk %">
+  <input type="number" id="r_risk_dollar" placeholder="Risk $">
+</div>
+
+   
+   <label>stop loss percentage</label>
+  <div class="price-row">
+     <input type="number" id="r_stoploss_percent" placeholder="stop loss %"></div>
+
+  <label>Entry / Stop Loss / TP</label>
+  <div class="price-row">
+    <input type="number" id="r_entry" placeholder="Entry">
+    <input type="number" id="r_sl" placeholder="Stop Loss">
+    <input type="number" id="r_tp" placeholder="TP">
+  </div>
+
+  <button class="calc-btn" onclick="calcRight()">CALCULATE</button>
+  <!-- ✅ SAME RESULT STYLE AS LEFT -->
+  <div class="summary-box hover-box">
+
+    <div class="result-grid">
+
+      <div class="result-box hover-box">
+        <div class="result-title">Profit</div>
+        <div id="r_profit" class="result-value result-profit">$0</div>
+      </div>
+
+      <div class="result-box hover-box">
+        <div class="result-title">Loss</div>
+        <div id="r_loss" class="result-value result-loss">$0</div>
+      </div>
+
+      <div class="result-box hover-box">
+        <div class="result-title">R : R</div>
+        <div id="r_rr" class="result-value result-rr">-</div>
+      </div>
+
+    </div>
+
+    <!-- ✅ SAME MARGIN BOX STYLE -->
+    <div class="margin-box">
+      Required Leverage
+      <div id="r_leverage_out" class="margin-value">0x</div>
+    </div>
+    
+
+  </div>
+  
+
+  
+</div>
+
+ </div>
+</div>
+
+</main>
+
+
+<script>
+/* ================= GLOBAL ================= */
+let side = "long";
+
+/* ================= LEFT ELEMENTS ================= */
+const longBtn = document.getElementById("longBtn");
+const shortBtn = document.getElementById("shortBtn");
+
+const capital = document.getElementById("capital");
+const leverageInput = document.getElementById("leverage");
+const riskInput = document.getElementById("risk");
+const entryInput = document.getElementById("entry");
+const stopInput = document.getElementById("stop");
+const targetInput = document.getElementById("target");
+
+const rrEl = document.getElementById("rr");
+const profitEl = document.getElementById("profit");
+const lossEl = document.getElementById("loss");
+const marginEl = document.getElementById("margin");
+
+/* ================= SIDE ================= */
+
+
+/* ================= QUICK SET ================= */
+function setLeverage(v){
+  leverageInput.value = v;
+}
+function setRisk(v){
+  riskInput.value = v;
+}
+
+/* ================= LEFT CALCULATOR ================= */
+function calculate(){
+  const cap = +capital.value;
+  const lev = +leverageInput.value;
+  const riskP = +riskInput.value;
+  const entry = +entryInput.value;
+  const stop = +stopInput.value;
+  const target = +targetInput.value;
+
+  if(!cap || !lev || !riskP || !entry || !stop){
+    rrEl.innerText = "-";
+    profitEl.innerText = "$0";
+    lossEl.innerText = "$0";
+    marginEl.innerText = "$0";
+    return;
+  }
+
+  const riskAmount = cap * (riskP / 100);
+  const priceRisk = Math.abs(entry - stop);
+  if(priceRisk === 0) return;
+
+  const positionSize = (riskAmount / priceRisk) * entry;
+  const marginReq = positionSize / lev;
+
+  let rr = "-";
+  let profit = "$0";
+
+  if(target){
+    const reward = Math.abs(target - entry);
+    rr = (reward / priceRisk).toFixed(2);
+    profit = `$${(riskAmount * rr).toFixed(2)}`;
+  }
+
+  rrEl.innerText = rr === "-" ? "-" : `1:${rr}`;
+  profitEl.innerText = profit;
+  lossEl.innerText = `$${riskAmount.toFixed(2)}`;
+  marginEl.innerText = `$${marginReq.toFixed(2)}`;
+}
+let leftSide = "long";
+
+function setLeftSide(type){
+  leftSide = type;
+
+  longBtn.classList.remove("active");
+  shortBtn.classList.remove("short-active");
+
+  if(type === "long"){
+    longBtn.classList.add("active");
+  }else{
+    shortBtn.classList.add("short-active");
+  }
+}
+
+
+/* ================= RIGHT CALCULATOR ================= */
+
+
+/* Auto SL % from Entry & SL price */
+function autoStopLossPercent(){
+  const entry = +document.getElementById("r_entry").value;
+  const sl = +document.getElementById("r_sl").value;
+
+  if(entry && sl){
+    const slPercent = Math.abs((entry - sl) / entry * 100);
+    document.getElementById("r_stoploss_percent").value = slPercent.toFixed(2);
+  }
+}
+
+/* MAIN RIGHT CALC */
+function calcRight(){
+
+  const cap = +document.getElementById("r_capital").value;
+  const entry = +document.getElementById("r_entry").value;
+  const sl = +document.getElementById("r_sl").value;
+  const tp = +document.getElementById("r_tp").value;
+
+  const riskPercent = +document.getElementById("r_risk_percent").value;
+  const stopLossPercent = +document.getElementById("r_stoploss_percent").value;
+  const riskInMargin = +document.getElementById("r_risk_in_margin").value;
+
+  if(!cap || !entry || !sl || !riskPercent || !stopLossPercent){
+    document.getElementById("r_profit").innerText = "$0";
+    document.getElementById("r_loss").innerText = "$0";
+    document.getElementById("r_rr").innerText = "-";
+    document.getElementById("r_leverage_out").innerText = "0x";
+    return;
+  }
+
+  /* ===== RISK $ ===== */
+  const riskDollar = cap * (riskPercent / 100);
+
+  /* ===== LEVERAGE ===== */
+  let leverage = riskInMargin / stopLossPercent;
+  leverage = Math.round(leverage);
+
+  /* ===== RR ===== */
+  let rr = "-";
+  let profitDollar = 0;
+
+  if(tp){
+    const priceRisk = Math.abs(entry - sl);
+    const reward = Math.abs(tp - entry);
+    rr = (reward / priceRisk).toFixed(2);
+    profitDollar = riskDollar * rr;
+  }
+
+  /* ===== OUTPUT ===== */
+  document.getElementById("r_profit").innerText = `$${profitDollar.toFixed(2)}`;
+  document.getElementById("r_loss").innerText = `$${riskDollar.toFixed(2)}`;
+  document.getElementById("r_rr").innerText = rr === "-" ? "-" : `1:${rr}`;
+  document.getElementById("r_leverage_out").innerText = `${leverage}x`;
+}
+
+
+/* Auto update SL % when prices change */
+document.getElementById("r_entry").addEventListener("input", autoStopLossPercent);
+document.getElementById("r_sl").addEventListener("input", autoStopLossPercent);
+/* RIGHT — manual entry detect */
+document.getElementById("r_entry").addEventListener("input", ()=>{
+  document.getElementById("r_entry").dataset.manual = "1";
+});
+
+const rCapital = document.getElementById("r_capital");
+const rRiskPercent = document.getElementById("r_risk_percent");
+const rRiskDollar = document.getElementById("r_risk_dollar");
+
+/* % → $ */
+function updateRightRiskDollar(){
+  const cap = +rCapital.value;
+  const riskP = +rRiskPercent.value;
+
+  if(!cap || !riskP){
+    rRiskDollar.value = "";
+    return;
+  }
+
+  const riskDollar = cap * (riskP / 100);
+  rRiskDollar.value = riskDollar.toFixed(2);
+}
+
+/* $ → % */
+function updateRightRiskPercent(){
+  const cap = +rCapital.value;
+  const riskDollar = +rRiskDollar.value;
+
+  if(!cap || !riskDollar){
+    rRiskPercent.value = "";
+    return;
+  }
+
+  const riskPercent = (riskDollar / cap) * 100;
+  rRiskPercent.value = riskPercent.toFixed(2);
+}
+
+/* listeners — RIGHT SIDE ONLY */
+rRiskPercent.addEventListener("input", updateRightRiskDollar);
+rRiskDollar.addEventListener("input", updateRightRiskPercent);
+rCapital.addEventListener("input", () => {
+  updateRightRiskDollar();
+  updateRightRiskPercent();
+});
+function setRightRisk(v){
+  document.getElementById("r_risk_percent").value = v;
+  updateRightRiskDollar(); 
+ updateRiskPercentFromMargin();// auto $
+}
+/* ================= RIGHT SIDE BUTTON COLOR FIX ================= */
+
+let rightSide = "long";
+
+const rLongBtn = document.getElementById("rLongBtn");
+const rShortBtn = document.getElementById("rShortBtn");
+
+function setRightSide(type){
+  rightSide = type;
+
+  // reset
+  rLongBtn.classList.remove("active");
+  rShortBtn.classList.remove("short-active");
+
+  if(type === "long"){
+    rLongBtn.classList.add("active");
+  }else{
+    rShortBtn.classList.add("short-active");
+  }
+}
+/* ================= RIGHT MARGIN AUTO CALC ================= */
+
+const rMarginPercent = document.getElementById("r_margin_percent");
+const rMarginDollar  = document.getElementById("r_margin_dollar");
+const rCapitalInput  = document.getElementById("r_capital");
+
+/* % → $ */
+function updateRightMarginDollar(){
+  const cap = +rCapitalInput.value;
+  const marginP = +rMarginPercent.value;
+
+  if(!cap || !marginP){
+    rMarginDollar.value = "";
+    return;
+  }
+
+  const marginDollar = cap * (marginP / 100);
+  rMarginDollar.value = marginDollar.toFixed(2);
+}
+
+/* listener */
+rMarginPercent.addEventListener("input", updateRightMarginDollar);
+rCapitalInput.addEventListener("input", updateRightMarginDollar);
+function updateRightMarginPercent(){
+  const cap = +rCapitalInput.value;
+  const marginDollar = +rMarginDollar.value;
+
+  if(!cap || !marginDollar){
+    rMarginPercent.value = "";
+    return;
+  }
+
+  const marginP = (marginDollar / cap) * 100;
+  rMarginPercent.value = marginP.toFixed(2);
+}
+
+rMarginDollar.addEventListener("input", updateRightMarginPercent);
+
+
+
+/* ================= RISK % FROM MARGIN ================= */
+
+
+const rRiskInMargin = document.getElementById("r_risk_in_margin");
+
+function updateRiskPercentFromMargin(){
+
+  const cap = +rCapitalInput.value;          // total capital
+  const marginDollar = +rMarginDollar.value; // margin $
+  const riskCapitalP = +rRiskPercent.value;  // risk % from capital
+
+  if(!cap || !marginDollar || !riskCapitalP){
+    rRiskInMargin.value = "";
+    return;
+  }
+
+  // capital risk $
+  const riskDollar = cap * (riskCapitalP / 100);
+
+  // 👉 risk % from margin
+  const riskMarginPercent = (riskDollar / marginDollar) * 100;
+
+  rRiskInMargin.value = riskMarginPercent.toFixed(2);
+}
+
+/* AUTO UPDATE */
+rRiskPercent.addEventListener("input", updateRiskPercentFromMargin);
+rMarginDollar.addEventListener("input", updateRiskPercentFromMargin);
+rCapitalInput.addEventListener("input", updateRiskPercentFromMargin);
+/* ================= RIGHT LIVE PRICE ================= */
+
+let rPriceInterval = null;
+
+async function fetchRightLivePrice(){
+
+  const pair = document.getElementById("r_coinPairSelect").value;
+  const priceEl = document.getElementById("r_livePrice");
+
+  // stop old interval
+  if(rPriceInterval){
+    clearInterval(rPriceInterval);
+    rPriceInterval = null;
+  }
+
+  if(!pair){
+    priceEl.innerText = "--";
+    return;
+  }
+
+  const loadPrice = async () => {
+    try{
+      const res = await fetch(
+        `https://api.binance.com/api/v3/ticker/price?symbol=${pair}`
+      );
+      const data = await res.json();
+      const price = parseFloat(data.price).toFixed(2);
+
+     priceEl.innerText = `$${price}`;
+
+const rEntry = document.getElementById("r_entry");
+
+if(!rEntry.dataset.manual){
+  rEntry.value = price;
+}
+
+
+    }catch{
+      priceEl.innerText = "Error";
+    }
+  };
+
+  loadPrice();
+  rPriceInterval = setInterval(loadPrice, 3000);
+}
+let leftPriceInterval = null;
+
+async function fetchLeftLivePrice(){
+  const pair = document.getElementById("coinPairSelectLeft").value;
+  const priceEl = document.getElementById("livePrice");
+
+  if(leftPriceInterval){
+    clearInterval(leftPriceInterval);
+  }
+
+  if(!pair){
+    priceEl.innerText = "--";
+    return;
+  }
+
+  const loadPrice = async () => {
+    try{
+      const res = await fetch(
+        `https://api.binance.com/api/v3/ticker/price?symbol=${pair}`
+      );
+      const data = await res.json();
+      const price = parseFloat(data.price).toFixed(2);
+
+      priceEl.innerText = `$${price}`;
+      document.getElementById("entry").value = price;
+
+    }catch{
+      priceEl.innerText = "Error";
+    }
+  };
+
+  loadPrice();
+  leftPriceInterval = setInterval(loadPrice, 30000);
+}
+function copyTrade(){
+
+  const pair   = document.getElementById("coinPairSelectLeft").value || "";
+  const side   = leftSide.toUpperCase();
+
+  const sideIcon = leftSide === "long" ? "🟢" : "🔴";
+
+  const entry  = document.getElementById("entry").value || "";
+  const sl     = document.getElementById("stop").value || "";
+  const tp     = document.getElementById("target").value || "";
+  const lev    = document.getElementById("leverage").value || "";
+  const risk   = document.getElementById("risk").value || "";
+
+  const text =
+`📌*** ${pair} ***   ${sideIcon}${side} | ${tradeStyleLeft}
+
+📍 Entry : ${entry}
+🛑 Stop  : ${sl}
+🎯 TP    : ${tp}
+
+⚙️ Leverage : ${lev}x
+💰 Risk     : ${risk}%
+
+powered by * flier planer ...
+
+Must be considered !!!
+Be sure to apply a stop loss.
+Apply only 1 - 2 % of capital to each trade,
+When the trade comes to the 1st target,
+book some profit and set the stop loss to the entry. 
+This is not financial advice.`;
+
+  // clipboard
+  navigator.clipboard.writeText(text);
+
+  // preview → SAFE TEXT ONLY
+  document.getElementById("copyPreviewLeft").innerText =
+    text + "\n\n✅ Copied Successfully!";
+}
+
+
+
+function copyTradeRight(){
+
+  const pair  = document.getElementById("r_coinPairSelect")?.value || "";
+  const side  = rightSide?.toUpperCase() || "LONG";
+
+  const sideIcon = rightSide === "long"
+    ? '<span class="side-dot long">🟢</span>'
+    : '<span class="side-dot short">🔴</span>';
+
+  const entry = document.getElementById("r_entry")?.value || "";
+  const sl    = document.getElementById("r_sl")?.value || "";
+  const tp    = document.getElementById("r_tp")?.value || "";
+  const lev   = document.getElementById("r_leverage_out")?.innerText || "";
+  const risk  = document.getElementById("r_risk_percent")?.value || "";
+
+  const text =
+` 📌*** ${pair} ***   ${sideIcon}${side} | ${tradeStyleRight}
+
+📍 Entry : ${entry}
+🛑 Stop  : ${sl}
+🎯 TP    : ${tp}
+
+⚙️ Leverage : ${lev}
+💰 Risk     : ${risk}%
+
+ powered by * flier planer ...
+
+Must be considered !!!
+Be sure to apply a stop loss.
+Apply only 1 - 2 % of capital to each trade,
+When the trade comes to the 1st target,
+book some profit and set the stop loss to the entry. 
+This is not financial advice.`;
+
+  navigator.clipboard.writeText(
+    text.replace(/<[^>]+>/g, '') // remove emoji span for clipboard
+  );
+
+  const preview = document.getElementById("copyPreviewRight");
+  if(preview){
+    preview.innerHTML = text + "<br><br>✅ Copied!";
+  }
+}
+
+function openCalc(type){
+
+  const left  = document.getElementById("leftCalc");
+  const right = document.getElementById("rightCalc");
+
+  const tabs = document.querySelectorAll(".tab-btn");
+  tabs.forEach(t => t.classList.remove("active"));
+
+  if(type === "left"){
+    left.style.display = "flex";
+    right.style.display = "none";
+    tabs[0].classList.add("active");
+  }else{
+    left.style.display = "none";
+    right.style.display = "flex";
+    tabs[1].classList.add("active");
+  }
+}
+
+
+
+function updateRightSummary(){
+
+  document.getElementById("rs_pair").innerText =
+    document.getElementById("r_coinPairSelect").value || "--";
+
+  document.getElementById("rs_side").innerText =
+    rightSide.toUpperCase();
+
+  document.getElementById("rs_entry").innerText =
+    document.getElementById("r_entry").value || "--";
+
+  document.getElementById("rs_sl").innerText =
+    document.getElementById("r_sl").value || "--";
+
+  document.getElementById("rs_tp").innerText =
+    document.getElementById("r_tp").value || "--";
+
+  document.getElementById("rs_lev").innerText =
+    document.getElementById("r_leverage_out").innerText || "--";
+
+  document.getElementById("rs_risk").innerText =
+    document.getElementById("r_risk_percent").value
+      ? document.getElementById("r_risk_percent").value + "%"
+      : "--";
+}
+
+// RIGHT summary updates
+["input","change","click"].forEach(e=>{
+  document.getElementById("rightCalc")
+    .addEventListener(e, updateRightSummary);
+});
+
+
+
+
+
+
+/* ===== MODAL CONTROL ===== */
+function openFromModal(type){
+  document.getElementById("calcModal").style.display = "none";
+  openCalc(type);
+}
+
+/* Show modal on load */
+window.addEventListener("load", ()=>{
+  document.getElementById("calcModal").style.display = "flex";
+});
+/* ===== TRADE STYLE ===== */
+let tradeStyleLeft = "Swing";
+let tradeStyleRight = "Swing";
+
+
+function setTradeStyle(type,btn){
+    tradeStyleLeft = type;
+    tradeStyleRight = type;
+  const buttons = btn.parentElement.querySelectorAll("button");
+  buttons.forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function toggleSidebar(){
+  document.querySelector(".sidebar")
+    .classList.toggle("open");
+}
+
+
+
+</script>
+
+
+<!-- ===== CALCULATOR SELECT MODAL ===== -->
+<div class="calc-modal" id="calcModal">
+  <div class="calc-modal-box hover-box">
+
+    <div class="calc-modal-title">
+      🔍 Choose Your Calculator
+    </div>
+
+    <div class="calc-option-grid">
+
+      <!-- LEFT -->
+      <div class="calc-option">
+        <h4>⚡ Margin Calculator</h4>
+        <p>
+          Use this when you already know your leverage.<br>
+          Calculate:
+          <br>• Position size
+          <br>• Required margin
+          <br>• Profit / Loss
+          <br>• Risk–Reward ratio
+        </p>
+        <button class="calc-open-btn" onclick="openFromModal('left')">
+          Open Margin Calculator
+        </button>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="calc-option">
+        <h4>⚙️ Leverage Calculator</h4>
+        <p>
+          Use this when you know your stop-loss & risk.<br>
+          Calculate:
+          <br>• Required leverage
+          <br>• Margin-based risk
+          <br>• Profit / Loss
+          <br>• R:R ratio
+        </p>
+        <button class="calc-open-btn" onclick="openFromModal('right')">
+          Open Leverage Calculator
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+</body>
+</html>
